@@ -1,0 +1,192 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vw, 20px);
+  width: 100%;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.petInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.stars {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 2px solid #f0c24b;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 38%, var(--color-surface));
+  box-shadow: 0 4px 0 rgb(70 45 20 / 8%);
+  color: var(--color-ink);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.petTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.petName {
+  color: var(--color-ink);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.petSpecies {
+  color: var(--color-muted);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.headerButton {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 10px 18px;
+  border: 2px solid var(--color-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 4px 0 rgb(70 45 20 / 8%);
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms ease;
+}
+
+.headerButton:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+  box-shadow: 0 8px 18px rgb(70 45 20 / 14%);
+  transform: translateY(-1px);
+}
+
+.headerButton:active {
+  box-shadow: 0 2px 0 rgb(70 45 20 / 8%);
+  transform: translateY(1px);
+}
+
+.stageArea {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.nudgeMessage {
+  padding: 12px 16px;
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-warning) 13%, var(--color-surface));
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: nudge-message-in 200ms ease-out;
+}
+
+@keyframes nudge-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* На невысоких экранах ноутбука сцена чуть ниже, чтобы шапка, питомец
+   и панель действий помещались в окне 1280×720 без прокрутки. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .screen {
+    gap: 8px;
+  }
+
+  .stageArea > [data-testid='pet-stage'] {
+    height: 430px;
+  }
+}
+
+@media (max-width: 560px) {
+  .headerActions {
+    width: 100%;
+  }
+
+  .headerButton {
+    flex: 1 1 150px;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .headerButton {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headerButton {
+    transition: none;
+  }
+
+  .headerButton:hover,
+  .headerButton:active {
+    transform: none;
+  }
+
+  .nudgeMessage {
+    animation: none;
+  }
+}
