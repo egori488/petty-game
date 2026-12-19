@@ -1,0 +1,128 @@
+.input {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+}
+
+.option {
+  min-height: var(--tap-min);
+  padding: 14px 18px;
+  border: 2px solid #e8dccb;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.option:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: #fff0e3;
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.numeric {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  padding: 10px 20px;
+  border: 2px dashed var(--color-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.submit {
+  min-width: min(100%, 240px);
+  min-height: var(--tap-min);
+  padding: 14px 34px;
+  border: 2px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  transition:
+    transform 120ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.submit:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(70 45 20 / 18%);
+  transform: translateY(-1px);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.submit:disabled {
+  border-color: #e7ded2;
+  background: #ede6dc;
+  color: var(--color-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (max-width: 480px) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+
+  .option {
+    font-size: 20px;
+  }
+
+  .submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .submit {
+    transition: none;
+  }
+
+  .submit:hover:not(:disabled),
+  .submit:active:not(:disabled) {
+    transform: none;
+  }
+}

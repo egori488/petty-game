@@ -1,0 +1,68 @@
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 360px);
+  margin: 0 auto;
+}
+
+.key {
+  min-height: 64px;
+  padding: 10px 8px;
+  border: 2px solid #e8dccb;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.key:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.key:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.erase {
+  grid-column: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 20px;
+}
+
+.key:disabled {
+  border-color: #e7ded2;
+  background: #f1ebe3;
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .keypad {
+    gap: 10px;
+  }
+
+  .key {
+    min-height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition: none;
+  }
+
+  .key:active:not(:disabled) {
+    transform: none;
+  }
+}
