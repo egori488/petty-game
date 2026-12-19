@@ -1,0 +1,19 @@
+:root {
+  --color-bg: #fff7e6;
+  --color-surface: #ffffff;
+  --color-ink: #2f2a25;
+  --color-muted: #6b6259;
+  --color-primary: #ff8a3d;
+  --color-primary-ink: #ffffff;
+  --color-secondary: #3f9e90;
+  --color-accent: #ffd166;
+  --color-success: #3fa66b;
+  --color-warning: #d98b1f;
+  --color-danger: #d9534f;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --shadow-card: 0 10px 30px rgb(70 45 20 / 12%);
+  --font-body: 'Nunito', 'Segoe UI', sans-serif;
+  --tap-min: 56px;
+}

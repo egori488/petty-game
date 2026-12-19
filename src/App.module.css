@@ -1,0 +1,13 @@
+.app {
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 800;
+  text-align: center;
+}
