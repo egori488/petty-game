@@ -1,0 +1,138 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  padding: clamp(12px, 3vw, 24px);
+  overflow-y: auto;
+  background: rgb(47 42 37 / 48%);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4vw, 20px);
+  width: min(100%, 560px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(20px, 4vw, 34px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 24px 60px rgb(47 42 37 / 30%);
+  color: var(--color-ink);
+  animation: confirm-dialog-in 220ms ease-out;
+}
+
+.dialog:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 4px;
+}
+
+.title {
+  color: var(--color-ink);
+  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  color: var(--color-ink);
+  font-size: clamp(18px, 2.2vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.button {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 14px 24px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms ease;
+}
+
+.confirm {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  box-shadow: 0 6px 0 rgb(160 78 20 / 28%);
+  color: var(--color-primary-ink);
+}
+
+.confirm:hover {
+  box-shadow: 0 8px 18px rgb(70 45 20 / 26%);
+  transform: translateY(-1px);
+}
+
+.confirm:active {
+  box-shadow: 0 3px 0 rgb(160 78 20 / 28%);
+  transform: translateY(2px);
+}
+
+.cancel {
+  border-color: var(--color-secondary);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.cancel:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+@keyframes confirm-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 420px) {
+  .button {
+    flex-basis: 100%;
+    padding: 12px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    animation: none;
+  }
+
+  .button {
+    transition: none;
+  }
+
+  .confirm:hover,
+  .confirm:active {
+    transform: none;
+  }
+}
