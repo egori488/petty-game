@@ -1,0 +1,115 @@
+.bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 16px);
+  width: 100%;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 12px clamp(8px, 1.6vw, 16px);
+  border: 2px solid #f1d7b4;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 4px 0 rgb(70 45 20 / 8%);
+  color: var(--color-ink);
+  text-align: center;
+  transition:
+    transform 120ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.action:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  box-shadow: 0 8px 18px rgb(70 45 20 / 16%);
+  transform: translateY(-2px);
+}
+
+.action:active:not(:disabled) {
+  box-shadow: 0 2px 0 rgb(70 45 20 / 8%);
+  transform: translateY(1px);
+}
+
+.action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.emoji {
+  flex: 0 0 auto;
+  font-size: clamp(24px, 2.8vw, 30px);
+  line-height: 1;
+}
+
+.label {
+  min-width: 0;
+  font-size: clamp(18px, 1.9vw, 20px);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.nudging {
+  border-color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+  animation: action-shake 480ms ease-in-out;
+}
+
+.nudging:hover:not(:disabled) {
+  border-color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 18%, var(--color-surface));
+}
+
+@keyframes action-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-6px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 720px) {
+  .bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
+
+  .action:hover:not(:disabled),
+  .action:active:not(:disabled) {
+    transform: none;
+  }
+
+  .nudging {
+    animation: none;
+  }
+}

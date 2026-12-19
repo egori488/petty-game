@@ -1,0 +1,114 @@
+.bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 14px);
+  max-width: 100%;
+  min-height: var(--tap-min);
+  padding: clamp(10px, 1.8vw, 14px) clamp(16px, 2.8vw, 24px);
+  border: 3px solid var(--color-primary);
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 24px rgb(70 45 20 / 16%);
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 18px;
+  height: 18px;
+  border-right: 3px solid var(--color-primary);
+  border-bottom: 3px solid var(--color-primary);
+  border-bottom-right-radius: 5px;
+  background: var(--color-surface);
+  transform: translateX(-50%) rotate(45deg);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.bubble:hover {
+  border-color: var(--color-secondary);
+  box-shadow: 0 12px 26px rgb(70 45 20 / 22%);
+}
+
+.bubble:hover::after {
+  border-color: var(--color-secondary);
+}
+
+.emoji {
+  flex: 0 0 auto;
+  font-size: clamp(28px, 4.4vw, 38px);
+  line-height: 1;
+}
+
+.phrase {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.nudging {
+  border-color: var(--color-warning);
+  background: #fff7e6;
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+  animation: bubble-shake 480ms ease-in-out;
+}
+
+.nudging::after {
+  border-color: var(--color-warning);
+  background: #fff7e6;
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+}
+
+@keyframes bubble-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  20% {
+    transform: translateX(-7px) rotate(-2deg);
+  }
+
+  40% {
+    transform: translateX(7px) rotate(2deg);
+  }
+
+  60% {
+    transform: translateX(-5px) rotate(-1deg);
+  }
+
+  80% {
+    transform: translateX(5px) rotate(1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .bubble::after {
+    transition: none;
+  }
+
+  .nudging {
+    animation: none;
+  }
+}

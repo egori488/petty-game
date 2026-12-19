@@ -1,0 +1,220 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  padding: clamp(12px, 3vw, 24px);
+  overflow-y: auto;
+  background: rgb(47 42 37 / 48%);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4vw, 20px);
+  width: min(100%, 620px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(18px, 3.5vw, 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 24px 60px rgb(47 42 37 / 30%);
+  color: var(--color-ink);
+  animation: food-dialog-in 220ms ease-out;
+}
+
+.dialog:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 4px;
+}
+
+.title {
+  color: var(--color-ink);
+  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choiceItem {
+  display: flex;
+  min-width: 0;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 108px;
+  padding: 14px 10px;
+  border: 2px solid #f1d7b4;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fffdf8 0%, #fff4e4 100%);
+  box-shadow: 0 4px 0 rgb(70 45 20 / 8%);
+  color: var(--color-ink);
+  text-align: center;
+  transition:
+    transform 120ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.choice:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 18px rgb(70 45 20 / 16%);
+  transform: translateY(-2px);
+}
+
+.choice:active {
+  box-shadow: 0 2px 0 rgb(70 45 20 / 8%);
+  transform: translateY(1px);
+}
+
+.emoji {
+  font-size: clamp(36px, 6vw, 46px);
+  line-height: 1;
+}
+
+.label {
+  min-width: 0;
+  font-size: clamp(19px, 2.2vw, 22px);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.rejected {
+  border-color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 13%, var(--color-surface));
+  animation: choice-shake 460ms ease-in-out;
+}
+
+.rejected:hover {
+  border-color: var(--color-warning);
+}
+
+.feedback {
+  padding: 12px 16px;
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  animation: feedback-in 200ms ease-out;
+}
+
+.cancel {
+  align-self: center;
+  min-width: min(100%, 220px);
+  min-height: var(--tap-min);
+  padding: 12px 28px;
+  border: 2px solid var(--color-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.cancel:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+@keyframes food-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes choice-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  20% {
+    transform: translateX(-6px) rotate(-1.5deg);
+  }
+
+  40% {
+    transform: translateX(6px) rotate(1.5deg);
+  }
+
+  60% {
+    transform: translateX(-4px) rotate(-1deg);
+  }
+
+  80% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .choice {
+    min-height: 100px;
+    padding: 12px 8px;
+  }
+
+  .cancel {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .rejected,
+  .feedback {
+    animation: none;
+  }
+
+  .choice,
+  .cancel {
+    transition: none;
+  }
+
+  .choice:hover,
+  .choice:active {
+    transform: none;
+  }
+}

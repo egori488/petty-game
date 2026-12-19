@@ -1,0 +1,190 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(380px, 46vw, 470px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #ffe4bd;
+  box-shadow: var(--shadow-card);
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wall {
+  position: absolute;
+  inset: 0 0 32% 0;
+  background-color: #ffe7c2;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 42%) 0 5px, transparent 6px),
+    linear-gradient(180deg, #ffe9c9 0%, #ffd9a8 100%);
+  background-size:
+    52px 52px,
+    100% 100%;
+}
+
+.window {
+  position: absolute;
+  top: clamp(14px, 2.4vw, 26px);
+  left: clamp(14px, 4vw, 44px);
+  width: clamp(78px, 14vw, 140px);
+  aspect-ratio: 1 / 1.05;
+  overflow: hidden;
+  border: 8px solid #fffaf0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #8ed1f2 0%, #c8ecff 62%, #eaf8ff 100%);
+  box-shadow:
+    0 6px 0 rgb(120 72 30 / 12%),
+    inset 0 0 0 3px #cfe8f5;
+}
+
+.window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 4px),
+      #fffaf0 calc(50% - 4px) calc(50% + 4px),
+      transparent calc(50% + 4px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(50% - 4px),
+      #fffaf0 calc(50% - 4px) calc(50% + 4px),
+      transparent calc(50% + 4px)
+    );
+}
+
+.window::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  right: 16%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 0 6px rgb(255 209 102 / 35%);
+}
+
+.frame {
+  position: absolute;
+  top: clamp(18px, 3.4vw, 38px);
+  right: clamp(14px, 4vw, 44px);
+  width: clamp(60px, 10vw, 104px);
+  aspect-ratio: 4 / 3;
+  border: 6px solid #fffaf0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #c4e9e0 0%, #8fd3c6 100%);
+  box-shadow: 0 6px 0 rgb(120 72 30 / 12%);
+}
+
+.frame::after {
+  content: '';
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  width: 22%;
+  aspect-ratio: 1.15;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow:
+    -10px -11px 0 -2px #fffaf0,
+    -4px -18px 0 -2px #fffaf0,
+    4px -18px 0 -2px #fffaf0,
+    10px -11px 0 -2px #fffaf0;
+  transform: translate(-50%, -50%);
+}
+
+.floor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 32%;
+  border-top: 5px solid #c88a50;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 86px,
+      rgb(120 72 30 / 14%) 86px 88px
+    ),
+    linear-gradient(180deg, #e7b27a 0%, #d2955c 100%);
+  box-shadow: inset 0 8px 0 rgb(255 244 224 / 55%);
+}
+
+.rug {
+  position: absolute;
+  bottom: 3.5%;
+  left: 50%;
+  width: min(64%, 540px);
+  height: 21%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    #8ad6ca 0 36%,
+    #4fb3a5 37% 58%,
+    #ffd166 59% 68%,
+    #f5a55c 69% 100%
+  );
+  box-shadow: 0 6px 0 rgb(120 72 30 / 14%);
+  transform: translateX(-50%);
+}
+
+.bubbleSlot {
+  position: absolute;
+  top: clamp(12px, 2.4vw, 22px);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: 92%;
+  transform: translateX(-50%);
+}
+
+.petWrap {
+  position: absolute;
+  bottom: clamp(8px, 2vw, 18px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: clamp(190px, 46%, 320px);
+  transform: translateX(-50%);
+}
+
+.pet {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px rgb(70 45 20 / 22%));
+  animation: pet-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes pet-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet {
+    animation: none;
+  }
+}
