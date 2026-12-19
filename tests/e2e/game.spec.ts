@@ -243,6 +243,20 @@ async function describeButton(button: Locator, index: number): Promise<string> {
   return text === '' ? `кнопка №${index + 1}` : text;
 }
 
+/**
+ * Дожидается окончания конечных анимаций внутри элемента (например, входа
+ * диалога с scale(0.98 → 1)), чтобы измерять размеры кнопок в конечном кадре.
+ */
+async function waitForFiniteAnimations(locator: Locator): Promise<void> {
+  await locator.evaluate(async (element) => {
+    const animations = element.getAnimations({ subtree: true }).filter((animation) => {
+      const timing = animation.effect?.getComputedTiming();
+      return timing !== undefined && timing.iterations !== Infinity;
+    });
+    await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
 async function expectLargeTapTargets(
   page: Page,
   buttons: Locator,
@@ -539,6 +553,22 @@ test.describe('Доступность и reduced motion', () => {
     await expect(taskCard.getByTestId('task-wrong')).toBeFocused();
     await expect(taskCard.getByRole('status')).toContainText('Почти! Это не совсем то.');
 
+    // Tab и Shift+Tab не выпускают фокус из карточки задания, а циклически
+    // переходят по её доступным кнопкам.
+    const cardButtons = taskCard.locator('button:not([disabled]):visible');
+    const cardButtonCount = await cardButtons.count();
+    expect(cardButtonCount).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    await expect(cardButtons.first()).toBeFocused();
+    for (let index = 1; index < cardButtonCount; index += 1) {
+      await page.keyboard.press('Tab');
+      await expect(cardButtons.nth(index)).toBeFocused();
+    }
+    await page.keyboard.press('Tab');
+    await expect(cardButtons.first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(cardButtons.nth(cardButtonCount - 1)).toBeFocused();
+
     await taskCard.getByRole('button', { name: 'Объясни', exact: true }).click();
     await expect(taskCard.getByTestId('hint-panel')).toBeFocused();
 
@@ -551,7 +581,9 @@ test.describe('Доступность и reduced motion', () => {
     await answerTask(page, 'correct');
     const overlay = page.getByTestId('reaction-overlay');
     await expect(overlay).toBeVisible();
-    await overlay.getByRole('button', { name: 'Дальше', exact: true }).click();
+    const nextButton = overlay.getByRole('button', { name: 'Дальше', exact: true });
+    await expect(nextButton).toBeFocused();
+    await nextButton.click();
     await expect(overlay).toBeHidden();
     await expect(bubble).toBeFocused();
     await expect(page.getByTestId('stars')).toHaveAttribute('data-stars', '1');
@@ -564,8 +596,28 @@ test.describe('Адаптивность', () => {
 
     test(`нет горизонтальной прокрутки и крупные цели на ${size}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await startGame(page, 'Барсик');
+      await page.goto('/');
 
+      // Онбординг.
+      const petButton = page.getByRole('button', { name: /Барсик/ });
+      await expect(petButton).toBeVisible();
+      await petButton.click();
+      const onboarding = page.getByRole('dialog', { name: 'Знакомься, Барсик!' });
+      await expect(onboarding).toBeVisible();
+      await waitForFiniteAnimations(onboarding);
+      await expectNoHorizontalOverflow(page, `онбординг ${size}`);
+      await expectLargeTapTargets(
+        page,
+        onboarding.locator('button:visible'),
+        `кнопки онбординга на ${size}`,
+      );
+      await onboarding.getByRole('button', { name: 'Начать', exact: true }).click();
+      await expect(onboarding).toBeHidden();
+
+      const bubble = page.getByTestId('need-bubble');
+      await expect(bubble).toBeVisible();
+
+      // Экран ожидания.
       await expectNoHorizontalOverflow(page, `экран ожидания ${size}`);
       await expect(page.locator('[data-action]')).toHaveCount(8);
       await expectLargeTapTargets(
@@ -574,19 +626,64 @@ test.describe('Адаптивность', () => {
         `кнопки действий на ${size}`,
       );
 
-      if (viewport.width === 390 && viewport.height === 844) {
-        // Открываем карточку задания через кормление и проверяем её на узком экране.
-        await page.locator('[data-action="feed"]').click();
+      // Выбор корма.
+      const need = requireValue(
+        await bubble.getAttribute('data-need'),
+        'У облачка нет data-need',
+      ) as ActionId;
+      await page.locator(`[data-action="${need}"]`).click();
+      const foodDialog = page.getByRole('dialog', { name: /Чем угостим/ });
+      await expect(foodDialog).toBeVisible();
+      await waitForFiniteAnimations(foodDialog);
+      await expectNoHorizontalOverflow(page, `выбор корма ${size}`);
+      await expectLargeTapTargets(
+        page,
+        foodDialog.locator('button:visible'),
+        `кнопки выбора корма на ${size}`,
+      );
+
+      // Карточка задания.
+      if (need === 'feed') {
         await pickShownFood(page, 'cat', true);
-        const taskCard = page.getByTestId('task-card');
-        await expect(taskCard).toBeVisible();
-        await expectNoHorizontalOverflow(page, `карточка задания ${size}`);
-        await expectLargeTapTargets(
-          page,
-          taskCard.locator('button:visible'),
-          `кнопки карточки задания на ${size}`,
-        );
       }
+      const taskCard = page.getByTestId('task-card');
+      await expect(taskCard).toBeVisible();
+      await waitForFiniteAnimations(taskCard);
+      await expectNoHorizontalOverflow(page, `карточка задания ${size}`);
+      await expectLargeTapTargets(
+        page,
+        taskCard.locator('button:visible'),
+        `кнопки карточки задания на ${size}`,
+      );
+
+      // Реакция питомца.
+      await answerTask(page, 'correct');
+      const overlay = page.getByTestId('reaction-overlay');
+      await expect(overlay).toBeVisible();
+      await waitForFiniteAnimations(overlay);
+      await expectNoHorizontalOverflow(page, `реакция питомца ${size}`);
+      await expectLargeTapTargets(
+        page,
+        overlay.locator('button:visible'),
+        `кнопки реакции на ${size}`,
+      );
+      await overlay.getByRole('button', { name: 'Дальше', exact: true }).click();
+      await expect(overlay).toBeHidden();
+      await expect(page.locator('[data-action]')).toHaveCount(8);
+
+      // Настройки.
+      await page.getByRole('button', { name: 'Настройки', exact: true }).click();
+      const settingsDialog = page.getByRole('dialog', { name: 'Настройки' });
+      await expect(settingsDialog).toBeVisible();
+      await waitForFiniteAnimations(settingsDialog);
+      await expectNoHorizontalOverflow(page, `настройки ${size}`);
+      await expectLargeTapTargets(
+        page,
+        settingsDialog.locator('button:visible'),
+        `кнопки настроек на ${size}`,
+      );
+      await settingsDialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
+      await expect(settingsDialog).toBeHidden();
     });
   }
 });

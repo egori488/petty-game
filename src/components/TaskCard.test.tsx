@@ -133,6 +133,77 @@ describe('TaskCard', () => {
     expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
   });
 
+  it('удерживает фокус внутри карточки Tab и Shift+Tab и пропускает недоступные кнопки', async () => {
+    const user = userEvent.setup();
+    const task = makeChoiceTask();
+    renderCard({ task });
+
+    const card = screen.getByTestId('task-card');
+    expect(card).toHaveFocus();
+    const optionButtons = within(screen.getByRole('group', { name: 'Варианты ответа' })).getAllByRole(
+      'button',
+    );
+    const submit = screen.getByRole('button', { name: 'Ответить' });
+    expect(submit).toBeDisabled();
+
+    await user.tab();
+    expect(optionButtons[0]).toHaveFocus();
+    for (let index = 1; index < optionButtons.length; index += 1) {
+      await user.tab();
+      expect(optionButtons[index]).toHaveFocus();
+    }
+    expect(submit).not.toHaveFocus();
+
+    // С последнего варианта Tab возвращает фокус на первый, а не выпускает наружу.
+    await user.tab();
+    expect(optionButtons[0]).toHaveFocus();
+    // С первого Shift+Tab возвращает фокус на последний.
+    await user.tab({ shift: true });
+    expect(optionButtons[optionButtons.length - 1]).toHaveFocus();
+  });
+
+  it('после ошибки удерживает Tab между кнопками предложения помощи', async () => {
+    const user = userEvent.setup();
+    const task = makeChoiceTask();
+    const { props, rerender } = renderCard({ task });
+
+    const option = screen.getByRole('button', { name: task.correctAnswer });
+    option.focus();
+    rerender(<TaskCard {...props} feedback="wrong" wrongAttempts={1} />);
+    expect(screen.getByTestId('task-wrong')).toHaveFocus();
+
+    const showHint = screen.getByRole('button', { name: 'Объясни' });
+    const retry = screen.getByRole('button', { name: 'Попробую сам' });
+
+    await user.tab();
+    expect(showHint).toHaveFocus();
+    await user.tab();
+    expect(retry).toHaveFocus();
+    await user.tab();
+    expect(showHint).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(retry).toHaveFocus();
+  });
+
+  it('возвращает фокус на элемент, активный до открытия карточки, после её закрытия', () => {
+    const outside = document.createElement('button');
+    outside.type = 'button';
+    outside.textContent = 'Снаружи';
+    document.body.appendChild(outside);
+
+    try {
+      outside.focus();
+      expect(outside).toHaveFocus();
+      const { unmount } = renderCard();
+      expect(screen.getByTestId('task-card')).toHaveFocus();
+
+      unmount();
+      expect(outside).toHaveFocus();
+    } finally {
+      outside.remove();
+    }
+  });
+
   it('canSpeak=true: один раз озвучивает task.speech, не повторяет при ререндере и повторяет по кнопке', async () => {
     const user = userEvent.setup();
     const speak = vi.fn();

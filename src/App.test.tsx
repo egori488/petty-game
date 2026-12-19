@@ -362,6 +362,16 @@ describe('App', () => {
       />,
     );
     await startGame(user);
+    const unsupportedBubble = screen.getByTestId('need-bubble');
+    expect(unsupportedBubble.tagName).not.toBe('BUTTON');
+    expect(unsupportedBubble).not.toHaveAttribute('aria-label');
+    expect(unsupportedBubble).not.toHaveTextContent('Нажми, чтобы прослушать');
+    expect(unsupportedBubble).not.toHaveTextContent('🔊');
+    expect(unsupportedBubble).toHaveTextContent('Я хочу кушать!');
+    expect(screen.queryByRole('button', { name: /Нажми, чтобы прослушать/ })).not.toBeInTheDocument();
+    // Без озвучки облачко неинтерактивно: после онбординга фокус уходит на действие.
+    expect(getActionButton('feed')).toHaveFocus();
+
     await user.click(screen.getByRole('button', { name: 'Покормить' }));
     await pickShownFood(user, pet, true);
     const card = screen.getByTestId('task-card');
@@ -384,6 +394,10 @@ describe('App', () => {
       />,
     );
     await startGame(user);
+    const supportedBubble = screen.getByTestId('need-bubble');
+    expect(supportedBubble.tagName).toBe('BUTTON');
+    expect(screen.getByRole('button', { name: /Нажми, чтобы прослушать/ })).toBe(supportedBubble);
+
     await user.click(screen.getByRole('button', { name: 'Покормить' }));
     await pickShownFood(user, pet, true);
     const spokenCard = screen.getByTestId('task-card');
@@ -484,6 +498,12 @@ describe('App', () => {
         name: /Прослушать задание/,
       }),
     ).not.toBeInTheDocument();
+    const mutedBubble = screen.getByTestId('need-bubble');
+    expect(mutedBubble.tagName).not.toBe('BUTTON');
+    expect(mutedBubble).not.toHaveAttribute('aria-label');
+    expect(mutedBubble).not.toHaveTextContent('Нажми, чтобы прослушать');
+    expect(screen.queryByRole('button', { name: /Нажми, чтобы прослушать/ })).not.toBeInTheDocument();
+    expect(mutedBubble).toHaveTextContent('Я хочу кушать!');
 
     await user.click(
       within(settingsDialog).getByRole('button', { name: 'Сбросить прогресс' }),

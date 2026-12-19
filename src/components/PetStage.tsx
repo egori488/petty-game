@@ -6,6 +6,7 @@ export interface PetStageProps {
   pet: PetDef;
   need: ActionId;
   isNudging?: boolean;
+  canSpeak?: boolean;
   onSpeakNeed: () => void;
 }
 
@@ -13,6 +14,7 @@ export function PetStage({
   pet,
   need,
   isNudging = false,
+  canSpeak = true,
   onSpeakNeed,
 }: PetStageProps) {
   return (
@@ -30,6 +32,7 @@ export function PetStage({
           need={need}
           pet={pet}
           isNudging={isNudging}
+          canSpeak={canSpeak}
           onSpeak={onSpeakNeed}
         />
       </div>

@@ -6,6 +6,7 @@ export interface NeedBubbleProps {
   need: ActionId;
   pet: PetDef;
   isNudging?: boolean;
+  canSpeak?: boolean;
   onSpeak: () => void;
 }
 
@@ -13,14 +14,32 @@ export function NeedBubble({
   need,
   pet,
   isNudging = false,
+  canSpeak = true,
   onSpeak,
 }: NeedBubbleProps) {
   const phrase = pet.needPhrases[need];
+  const className = isNudging ? `${styles.bubble} ${styles.nudging}` : styles.bubble;
+
+  if (!canSpeak) {
+    return (
+      <div
+        className={className}
+        data-testid="need-bubble"
+        data-need={need}
+        data-nudging={isNudging ? 'true' : undefined}
+      >
+        <span className={styles.emoji} aria-hidden="true">
+          {ACTION_EMOJI[need]}
+        </span>
+        <span className={styles.phrase}>{phrase}</span>
+      </div>
+    );
+  }
 
   return (
     <button
       type="button"
-      className={isNudging ? `${styles.bubble} ${styles.nudging}` : styles.bubble}
+      className={className}
       data-testid="need-bubble"
       data-need={need}
       data-nudging={isNudging ? 'true' : undefined}

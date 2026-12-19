@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { TaskFeedback } from '../domain/session';
 import { SUBJECT_LABELS, type AnswerValue, type Task } from '../domain/types';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { AnswerInput } from './AnswerInput';
 import { HintPanel } from './HintPanel';
 import styles from './TaskCard.module.css';
@@ -32,6 +33,7 @@ export function TaskCard({
 }: TaskCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const wrongRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(cardRef);
   const speechText = task.speech ?? task.prompt;
 
   const speakRef = useRef(speak);

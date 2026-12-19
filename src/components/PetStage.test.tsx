@@ -39,6 +39,43 @@ describe('NeedBubble', () => {
     expect(onSpeak).toHaveBeenCalledTimes(1);
   });
 
+  it('canSpeak=false: показывает фразу и эмодзи, но не кнопку и не подсказку прослушивания', async () => {
+    const user = userEvent.setup();
+    const onSpeak = vi.fn();
+    render(<NeedBubble need="water" pet={pet} canSpeak={false} onSpeak={onSpeak} />);
+
+    const bubble = screen.getByTestId('need-bubble');
+    expect(bubble.tagName).not.toBe('BUTTON');
+    expect(bubble).not.toHaveAttribute('role');
+    expect(bubble).not.toHaveAttribute('tabindex');
+    expect(bubble).not.toHaveAttribute('aria-label');
+    expect(bubble).toHaveAttribute('data-need', 'water');
+    expect(bubble).not.toHaveAttribute('data-nudging');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(bubble).not.toHaveTextContent('🔊');
+    expect(bubble).not.toHaveTextContent('Нажми, чтобы прослушать');
+    expect(within(bubble).getByText(pet.needPhrases.water)).toBeInTheDocument();
+    expect(within(bubble).getByText(ACTION_EMOJI.water)).toHaveAttribute('aria-hidden', 'true');
+
+    await user.click(bubble);
+    expect(onSpeak).not.toHaveBeenCalled();
+  });
+
+  it('canSpeak=false: при isNudging сохраняет data-nudging и класс тряски', () => {
+    const { rerender } = render(
+      <NeedBubble need="feed" pet={pet} canSpeak={false} onSpeak={vi.fn()} />,
+    );
+    const bubble = screen.getByTestId('need-bubble');
+    const idleClass = bubble.className;
+    expect(bubble).not.toHaveAttribute('data-nudging');
+
+    rerender(<NeedBubble need="feed" pet={pet} canSpeak={false} isNudging onSpeak={vi.fn()} />);
+    expect(bubble).toHaveAttribute('data-nudging', 'true');
+    expect(bubble.className).not.toBe(idleClass);
+    expect(bubble.className).not.toBe('');
+    expect(within(bubble).getByText(pet.needPhrases.feed)).toBeInTheDocument();
+  });
+
   it('при isNudging меняет класс и выставляет data-nudging="true"', () => {
     const { rerender } = render(<NeedBubble need="feed" pet={pet} onSpeak={vi.fn()} />);
     const bubble = screen.getByTestId('need-bubble');
@@ -173,6 +210,20 @@ describe('PetStage', () => {
 
     await user.click(screen.getByTestId('need-bubble'));
     expect(onSpeakNeed).toHaveBeenCalledTimes(1);
+  });
+
+  it('canSpeak=false: передаёт в облачко неинтерактивный режим без подсказки прослушивания', () => {
+    const pet = makePet();
+    render(<PetStage pet={pet} need="feed" canSpeak={false} onSpeakNeed={vi.fn()} />);
+
+    const bubble = screen.getByTestId('need-bubble');
+    expect(bubble.tagName).not.toBe('BUTTON');
+    expect(bubble).not.toHaveAttribute('aria-label');
+    expect(screen.queryByRole('button', { name: /Нажми, чтобы прослушать/ })).not.toBeInTheDocument();
+    expect(bubble).not.toHaveTextContent('🔊');
+    expect(bubble).not.toHaveTextContent('Нажми, чтобы прослушать');
+    expect(within(bubble).getByText(pet.needPhrases.feed)).toBeInTheDocument();
+    expect(within(bubble).getByText(ACTION_EMOJI.feed)).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('передаёт isNudging в облачко', () => {

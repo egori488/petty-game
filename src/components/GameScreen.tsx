@@ -89,9 +89,13 @@ export function GameScreen({
     if (document.activeElement !== document.body) {
       return;
     }
-    stageRef.current
-      ?.querySelector<HTMLButtonElement>('[data-testid="need-bubble"]')
-      ?.focus();
+    const bubble = stageRef.current?.querySelector<HTMLElement>('[data-testid="need-bubble"]');
+    if (bubble instanceof HTMLButtonElement) {
+      bubble.focus();
+      return;
+    }
+    // Без озвучки облачко неинтерактивно, поэтому фокус переходит на первое действие.
+    controlsRef.current?.querySelector<HTMLButtonElement>('button[data-action]')?.focus();
   }, [state.phase, state.onboardingSeen]);
 
   const clearNudge = () => {
@@ -167,6 +171,7 @@ export function GameScreen({
           pet={pet}
           need={activeNeed}
           isNudging={nudgeAction !== null}
+          canSpeak={canSpeak}
           onSpeakNeed={handleSpeakNeed}
         />
         {state.phase === 'reaction' && state.activeNeed !== null && (
