@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { StrictMode, useRef, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +33,34 @@ function Harness() {
       </button>
       <button type="button">Снаружи</button>
       {open && <TestDialog onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+function TopDialog({ onClose }: { onClose: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
+
+  return (
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Верхний" tabIndex={-1}>
+      <button type="button">Верх первый</button>
+      <button type="button">Верх второй</button>
+      <button type="button" onClick={onClose}>
+        Верх закрыть
+      </button>
+    </div>
+  );
+}
+
+function StackedDialogs() {
+  const [topOpen, setTopOpen] = useState(false);
+  return (
+    <div>
+      <TestDialog />
+      <button type="button" onClick={() => setTopOpen(true)}>
+        Открыть верхний
+      </button>
+      {topOpen && <TopDialog onClose={() => setTopOpen(false)} />}
     </div>
   );
 }
@@ -103,5 +131,93 @@ describe('useDialogFocus', () => {
     } finally {
       outside.remove();
     }
+  });
+
+  it('в стопке диалогов удерживает Tab и Shift+Tab в верхнем, а после его закрытия — снова в нижнем', async () => {
+    const user = userEvent.setup();
+    render(<StackedDialogs />);
+
+    const lower = screen.getByRole('dialog', { name: 'Проверка' });
+    expect(lower).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Открыть верхний' }));
+    const top = screen.getByRole('dialog', { name: 'Верхний' });
+    expect(top).toHaveFocus();
+
+    const topFirst = screen.getByRole('button', { name: 'Верх первый' });
+    const topSecond = screen.getByRole('button', { name: 'Верх второй' });
+    const topClose = screen.getByRole('button', { name: 'Верх закрыть' });
+    const lowerFirst = screen.getByRole('button', { name: 'Первый' });
+    const lowerLast = screen.getByRole('button', { name: 'Последний' });
+
+    await user.tab();
+    expect(topFirst).toHaveFocus();
+    await user.tab();
+    expect(topSecond).toHaveFocus();
+    await user.tab();
+    expect(topClose).toHaveFocus();
+    await user.tab();
+    expect(topFirst).toHaveFocus();
+    expect(lower).not.toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(topClose).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(topSecond).toHaveFocus();
+    expect(lowerFirst).not.toHaveFocus();
+
+    await user.click(topClose);
+    expect(screen.queryByRole('dialog', { name: 'Верхний' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Открыть верхний' })).toHaveFocus();
+
+    // Фокус оказался вне нижнего диалога — Tab возвращает его на первый элемент.
+    await user.tab();
+    expect(lowerFirst).toHaveFocus();
+    await user.tab();
+    expect(lowerLast).toHaveFocus();
+    await user.tab();
+    expect(lowerFirst).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(lowerLast).toHaveFocus();
+  });
+
+  it('в StrictMode не оставляет просроченных диалогов в стопке: верхний и нижний перехватывают Tab по очереди', async () => {
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        <StackedDialogs />
+      </StrictMode>,
+    );
+
+    const lowerFirst = screen.getByRole('button', { name: 'Первый' });
+    const lowerLast = screen.getByRole('button', { name: 'Последний' });
+
+    await user.tab();
+    expect(lowerFirst).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(lowerLast).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Открыть верхний' }));
+    const topFirst = screen.getByRole('button', { name: 'Верх первый' });
+    const topSecond = screen.getByRole('button', { name: 'Верх второй' });
+    const topClose = screen.getByRole('button', { name: 'Верх закрыть' });
+
+    await user.tab();
+    expect(topFirst).toHaveFocus();
+    await user.tab();
+    expect(topSecond).toHaveFocus();
+    await user.tab();
+    expect(topClose).toHaveFocus();
+    await user.tab();
+    expect(topFirst).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(topClose).toHaveFocus();
+
+    await user.click(topClose);
+    expect(screen.queryByRole('dialog', { name: 'Верхний' })).not.toBeInTheDocument();
+    await user.tab();
+    expect(lowerFirst).toHaveFocus();
+    await user.tab();
+    expect(lowerLast).toHaveFocus();
   });
 });

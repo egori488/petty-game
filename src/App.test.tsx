@@ -622,4 +622,71 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByTestId('need-bubble')).toHaveFocus();
   });
+
+  it('удерживает Tab внутри настроек и подтверждения смены питомца поверх открытой карточки задания', async () => {
+    const deps = makeDeps();
+    const pet = deps.pets[0]!;
+    const user = userEvent.setup();
+    render(<App {...deps} />);
+    await startGame(user);
+    await user.click(getActionButton('feed'));
+    await pickShownFood(user, pet, true);
+    const taskCard = screen.getByTestId('task-card');
+    expect(taskCard).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Настройки' }));
+    const settings = screen.getByRole('dialog', { name: 'Настройки' });
+    expect(settings).toHaveFocus();
+    const gateInput = within(settings).getByLabelText('Ответ примера');
+    const gateSubmit = within(settings).getByRole('button', { name: 'Войти' });
+    const settingsClose = within(settings).getByRole('button', { name: 'Закрыть' });
+
+    await user.tab();
+    expect(gateInput).toHaveFocus();
+    await user.tab();
+    expect(gateSubmit).toHaveFocus();
+    await user.tab();
+    expect(settingsClose).toHaveFocus();
+    await user.tab();
+    expect(gateInput).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(settingsClose).toHaveFocus();
+    expect(taskCard.contains(document.activeElement)).toBe(false);
+
+    await user.click(settingsClose);
+    expect(screen.queryByRole('dialog', { name: 'Настройки' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Настройки' })).toHaveFocus();
+    expect(screen.getByTestId('task-card')).toBeInTheDocument();
+
+    // После закрытия настроек карточка снова удерживает Tab.
+    const listenButton = within(taskCard).getByRole('button', { name: /Прослушать задание/ });
+    await user.tab();
+    expect(listenButton).toHaveFocus();
+    await user.tab();
+    expect(listenButton).not.toHaveFocus();
+    expect(taskCard.contains(document.activeElement)).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Сменить питомца' }));
+    const confirm = screen.getByRole('dialog', { name: 'Сменить питомца?' });
+    expect(confirm).toHaveFocus();
+    const stay = within(confirm).getByRole('button', { name: 'Остаться' });
+    const change = within(confirm).getByRole('button', { name: 'Сменить' });
+
+    await user.tab();
+    expect(stay).toHaveFocus();
+    await user.tab();
+    expect(change).toHaveFocus();
+    await user.tab();
+    expect(stay).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(change).toHaveFocus();
+    expect(taskCard.contains(document.activeElement)).toBe(false);
+
+    await user.click(stay);
+    expect(screen.queryByRole('dialog', { name: 'Сменить питомца?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Сменить питомца' })).toHaveFocus();
+    expect(screen.getByTestId('task-card')).toBeInTheDocument();
+    await user.tab();
+    expect(within(taskCard).getByRole('button', { name: /Прослушать задание/ })).toHaveFocus();
+  });
 });
