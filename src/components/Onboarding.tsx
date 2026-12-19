@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import styles from './Onboarding.module.css';
 
 export interface OnboardingProps {
@@ -23,10 +24,7 @@ const STEPS = [
 
 export function Onboarding({ petName, onDone }: OnboardingProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    dialogRef.current?.focus();
-  }, []);
+  useDialogFocus(dialogRef);
 
   return (
     <div className={styles.backdrop}>

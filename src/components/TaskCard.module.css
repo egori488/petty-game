@@ -92,6 +92,12 @@
   animation: wrong-in 220ms ease-out;
 }
 
+/* На этот блок программно переводится фокус после неверного ответа. */
+.wrong:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
 .wrongMessage {
   display: flex;
   flex-direction: column;

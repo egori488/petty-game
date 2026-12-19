@@ -113,7 +113,7 @@ export function AnswerInput({ task, displayOrder, onSubmit }: AnswerInputProps) 
   }
 
   return (
-    <div className={styles.input}>
+    <div className={styles.input} data-testid="answer-input">
       {body}
       <div className={styles.actions}>
         <button

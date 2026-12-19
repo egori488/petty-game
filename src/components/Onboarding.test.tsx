@@ -56,4 +56,24 @@ describe('Onboarding', () => {
     await user.click(screen.getByRole('button', { name: 'Начать' }));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
+
+  it('не выпускает фокус из модального окна клавишей Tab', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Позади окна</button>
+        <Onboarding petName="Барсик" onDone={vi.fn()} />
+      </>,
+    );
+
+    const start = screen.getByRole('button', { name: 'Начать' });
+    await user.tab();
+    expect(start).toHaveFocus();
+
+    await user.tab();
+    expect(start).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(start).toHaveFocus();
+  });
 });

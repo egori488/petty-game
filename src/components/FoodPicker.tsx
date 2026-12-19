@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { FoodOption, PetDef } from '../domain/types';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import styles from './FoodPicker.module.css';
 
 export interface FoodPickerProps {
@@ -31,10 +32,7 @@ export function FoodPicker({
   onCancel,
 }: FoodPickerProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    dialogRef.current?.focus();
-  }, []);
+  useDialogFocus(dialogRef);
 
   const feedbackFood = feedback
     ? (pet.foods.find((food) => food.id === feedback.foodId) ?? null)

@@ -35,6 +35,7 @@ describe('ReactionOverlay', () => {
 
     const next = within(overlay).getByRole('button', { name: 'Дальше' });
     expect(next).toHaveAttribute('type', 'button');
+    expect(next).toHaveFocus();
   });
 
   it.each(ACTIONS)(

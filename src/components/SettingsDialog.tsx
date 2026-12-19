@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import styles from './SettingsDialog.module.css';
 
 export interface SettingsDialogProps {
@@ -20,6 +21,7 @@ export function SettingsDialog({
   onClose,
 }: SettingsDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const [stage, setStage] = useState<SettingsStage>('gate');
   const [answer, setAnswer] = useState('');
   const [gateError, setGateError] = useState('');

@@ -40,6 +40,7 @@ export function GameScreen({
   const [showPetConfirm, setShowPetConfirm] = useState(false);
   const [nudge, setNudge] = useState<NudgeState>({ action: null, id: 0 });
   const controlsRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const nudgeAction = nudge.action;
   // When a pet is selected, the state machine always keeps an active need.
   const activeNeed = state.activeNeed ?? 'feed';
@@ -66,6 +67,32 @@ export function GameScreen({
     );
     button?.focus();
   }, [nudge]);
+
+  // Когда закрывается онбординг, заканчивается реакция или отменяется выбор
+  // корма, сфокусированная кнопка исчезает из DOM. Если фокус потерялся,
+  // возвращаем его на облачко с потребностью, чтобы играть можно было с клавиатуры.
+  const previousPhaseRef = useRef(state.phase);
+  const previousOnboardingSeenRef = useRef(state.onboardingSeen);
+  useEffect(() => {
+    const phase = state.phase;
+    const onboardingSeen = state.onboardingSeen;
+    const previousPhase = previousPhaseRef.current;
+    const previousOnboardingSeen = previousOnboardingSeenRef.current;
+    previousPhaseRef.current = phase;
+    previousOnboardingSeenRef.current = onboardingSeen;
+
+    const becameIdle = phase === 'idle' && previousPhase !== 'idle';
+    const onboardingJustClosed = onboardingSeen && !previousOnboardingSeen;
+    if (!becameIdle && !onboardingJustClosed) {
+      return;
+    }
+    if (document.activeElement !== document.body) {
+      return;
+    }
+    stageRef.current
+      ?.querySelector<HTMLButtonElement>('[data-testid="need-bubble"]')
+      ?.focus();
+  }, [state.phase, state.onboardingSeen]);
 
   const clearNudge = () => {
     setNudge((current) => (current.action === null ? current : { ...current, action: null }));
@@ -134,7 +161,7 @@ export function GameScreen({
         </div>
       </header>
 
-      <div className={styles.stageArea}>
+      <div className={styles.stageArea} ref={stageRef}>
         <PetStage
           key={`stage-${nudge.id}`}
           pet={pet}

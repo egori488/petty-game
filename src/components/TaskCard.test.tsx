@@ -12,7 +12,7 @@ import {
   type GameState,
 } from '../domain/session';
 import { SUBJECTS, type Task, type TaskBank } from '../domain/types';
-import { makeBank, makeChoiceTask } from '../test/fixtures';
+import { makeBank, makeChoiceTask, makeNumericTask } from '../test/fixtures';
 import { HintPanel } from './HintPanel';
 import { TaskCard, type TaskCardProps } from './TaskCard';
 
@@ -93,6 +93,44 @@ describe('TaskCard', () => {
     } finally {
       outside.remove();
     }
+  });
+
+  it('переводит фокус на предложение помощи после ошибки, на подсказку после «Объясни» и на поле ответа после повтора', () => {
+    const task = makeChoiceTask();
+    const { props, rerender } = renderCard({ task });
+
+    const option = screen.getByRole('button', { name: task.correctAnswer });
+    option.focus();
+    expect(option).toHaveFocus();
+
+    // После отправки неверного ответа сфокусированная кнопка исчезает из DOM.
+    rerender(<TaskCard {...props} feedback="wrong" wrongAttempts={1} />);
+    expect(screen.queryByRole('button', { name: task.correctAnswer })).not.toBeInTheDocument();
+    expect(screen.getByTestId('task-wrong')).toHaveFocus();
+
+    rerender(<TaskCard {...props} feedback="hint" wrongAttempts={1} />);
+    expect(screen.getByTestId('hint-panel')).toHaveFocus();
+    expect(screen.getByRole('region', { name: 'Как решать' })).toBe(screen.getByTestId('hint-panel'));
+
+    rerender(<TaskCard {...props} feedback="none" wrongAttempts={1} />);
+    const optionGroup = screen.getByRole('group', { name: 'Варианты ответа' });
+    expect(within(optionGroup).getAllByRole('button')[0]).toHaveFocus();
+    expect(screen.getByTestId('task-card')).not.toHaveFocus();
+  });
+
+  it('после ошибки, подсказки и повтора с цифровой клавиатурой фокусирует первую цифру', () => {
+    const task = makeNumericTask();
+    const { props, rerender } = renderCard({ task });
+
+    screen.getByRole('button', { name: '4' }).focus();
+    rerender(<TaskCard {...props} feedback="wrong" wrongAttempts={1} />);
+    expect(screen.getByTestId('task-wrong')).toHaveFocus();
+
+    rerender(<TaskCard {...props} feedback="hint" wrongAttempts={1} />);
+    expect(screen.getByTestId('hint-panel')).toHaveFocus();
+
+    rerender(<TaskCard {...props} feedback="none" wrongAttempts={1} />);
+    expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
   });
 
   it('canSpeak=true: один раз озвучивает task.speech, не повторяет при ререндере и повторяет по кнопке', async () => {

@@ -24,6 +24,11 @@ export function ReactionOverlay({
   });
 
   const finishedRef = useRef(false);
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    nextRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -70,7 +75,7 @@ export function ReactionOverlay({
           {caption}
         </p>
 
-        <button type="button" className={styles.next} onClick={handleFinish}>
+        <button ref={nextRef} type="button" className={styles.next} onClick={handleFinish}>
           Дальше
         </button>
       </div>

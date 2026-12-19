@@ -31,6 +31,7 @@ export function TaskCard({
   onRetryAfterHint,
 }: TaskCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const wrongRef = useRef<HTMLDivElement>(null);
   const speechText = task.speech ?? task.prompt;
 
   const speakRef = useRef(speak);
@@ -41,6 +42,41 @@ export function TaskCard({
   useEffect(() => {
     cardRef.current?.focus();
   }, [task.id]);
+
+  // После ответа нажатая кнопка исчезает из DOM, и фокус теряется. Возвращаем
+  // его в карточку: ошибка → предложение помощи, «Объясни» → подсказка,
+  // повтор → первое поле ответа. Чужой фокус (вне карточки) не перехватываем.
+  const previousFeedbackRef = useRef(feedback);
+  const previousAttemptsRef = useRef(wrongAttempts);
+  useEffect(() => {
+    const previousFeedback = previousFeedbackRef.current;
+    const previousAttempts = previousAttemptsRef.current;
+    previousFeedbackRef.current = feedback;
+    previousAttemptsRef.current = wrongAttempts;
+    if (previousFeedback === feedback && previousAttempts === wrongAttempts) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active !== null && active !== document.body) {
+      return;
+    }
+    const card = cardRef.current;
+    if (!card) {
+      return;
+    }
+    if (feedback === 'wrong') {
+      wrongRef.current?.focus();
+      return;
+    }
+    if (feedback === 'hint') {
+      card.querySelector<HTMLElement>('[data-testid="hint-panel"]')?.focus();
+      return;
+    }
+    const firstAnswerControl = card.querySelector<HTMLButtonElement>(
+      '[data-testid="answer-input"] [role="group"] button:not([disabled])',
+    );
+    (firstAnswerControl ?? card).focus();
+  }, [feedback, wrongAttempts]);
 
   const spokenKeyRef = useRef<string | null>(null);
   useEffect(() => {
@@ -92,7 +128,7 @@ export function TaskCard({
       )}
 
       {feedback === 'wrong' && (
-        <div className={styles.wrong}>
+        <div ref={wrongRef} className={styles.wrong} data-testid="task-wrong" tabIndex={-1}>
           <div className={styles.wrongMessage} role="status">
             <p className={styles.wrongTitle}>Почти! Это не совсем то.</p>
             <p className={styles.wrongQuestion}>Хочешь, объясню, как решать?</p>

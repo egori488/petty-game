@@ -543,4 +543,63 @@ describe('App', () => {
     expect(new Set(subjects)).toEqual(new Set(['math', 'russian', 'world', 'logic']));
     expect(screen.getByTestId('stars')).toHaveAttribute('data-stars', '4');
   });
+
+  it('ведёт фокус по шагам игры: облачко, карточка, помощь, подсказка, повтор, реакция и снова облачко', async () => {
+    const deps = makeDeps();
+    const pet = deps.pets[0]!;
+    const user = userEvent.setup();
+    render(<App {...deps} />);
+
+    await user.click(screen.getByRole('button', { name: /Барсик/ }));
+    await user.click(screen.getByRole('button', { name: 'Начать' }));
+    expect(screen.getByTestId('need-bubble')).toHaveFocus();
+
+    await user.click(getActionButton('feed'));
+    await pickShownFood(user, pet, true);
+    expect(screen.getByTestId('task-card')).toHaveFocus();
+
+    await answerTask(user, 'нет');
+    expect(screen.getByTestId('task-wrong')).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Объясни' }));
+    expect(screen.getByTestId('hint-panel')).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Понятно, попробовать снова' }));
+    const optionGroup = screen.getByRole('group', { name: 'Варианты ответа' });
+    expect(within(optionGroup).getAllByRole('button')[0]).toHaveFocus();
+
+    await answerTask(user, 'да');
+    const overlay = screen.getByTestId('reaction-overlay');
+    expect(within(overlay).getByRole('button', { name: 'Дальше' })).toHaveFocus();
+
+    await finishReaction(user);
+    expect(screen.getByTestId('need-bubble')).toHaveFocus();
+  });
+
+  it('не выпускает фокус из выбора корма и возвращает его на облачко после «Назад»', async () => {
+    const user = userEvent.setup();
+    render(<App {...makeDeps()} />);
+    await startGame(user);
+
+    await user.click(getActionButton('feed'));
+    const dialog = screen.getByRole('dialog', { name: 'Чем угостим Барсика?' });
+    expect(dialog).toHaveFocus();
+
+    const focusable = within(dialog).getAllByRole('button');
+    expect(focusable).toHaveLength(5);
+    await user.tab();
+    expect(focusable[0]).toHaveFocus();
+    for (let index = 1; index < focusable.length; index += 1) {
+      await user.tab();
+      expect(focusable[index]).toHaveFocus();
+    }
+    await user.tab();
+    expect(focusable[0]).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(focusable[focusable.length - 1]).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Назад' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('need-bubble')).toHaveFocus();
+  });
 });

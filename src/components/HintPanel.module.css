@@ -10,6 +10,12 @@
   animation: hint-in 220ms ease-out;
 }
 
+/* На панель подсказки программно переводится фокус после «Объясни». */
+.panel:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
 .title {
   color: var(--color-ink);
   font-size: 24px;

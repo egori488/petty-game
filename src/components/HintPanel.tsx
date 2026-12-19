@@ -34,7 +34,13 @@ export function HintPanel({ task, canSpeak, speak, onRetry }: HintPanelProps) {
   }, [task.id, canSpeak, speechText]);
 
   return (
-    <section className={styles.panel} role="region" aria-labelledby={headingId}>
+    <section
+      className={styles.panel}
+      role="region"
+      aria-labelledby={headingId}
+      data-testid="hint-panel"
+      tabIndex={-1}
+    >
       <h3 id={headingId} className={styles.title}>
         Как решать
       </h3>
