@@ -12,18 +12,36 @@
 
 В PowerShell на этой машине `npm.ps1` заблокирован политикой запуска, поэтому во всех командах ниже используется `npm.cmd`. В `cmd.exe` или bash достаточно писать `npm`.
 
+## Каталог запуска
+
+Все команды из этого README нужно выполнять **из корня проекта**:
+
+```text
+C:\egor\openCode\petty_game
+```
+
+В PowerShell перейдите в него перед запуском:
+
+```powershell
+Set-Location 'C:\egor\openCode\petty_game'
+```
+
+В `cmd.exe` используйте `cd /d C:\egor\openCode\petty_game`, в Git Bash — `cd /c/egor/openCode/petty_game`. Если запустить команды из другой папки (например, из `C:\Users\...`), `npm` не найдёт `package.json`, а скрипты валидации и e2e — `public/images/...` и `tests/e2e`; поэтому в блоках ниже первая команда `Set-Location` обязательна, если вы ещё не находитесь в каталоге проекта.
+
 ## Быстрый старт
 
 ```powershell
+Set-Location 'C:\egor\openCode\petty_game'
 npm.cmd install
 npm.cmd run dev
 ```
 
-Vite запустит dev-сервер и напечатает локальный адрес (обычно `http://localhost:5173`). Откройте его в браузере.
+Vite запустит dev-сервер и напечатает локальный адрес (обычно `http://localhost:5173`). Откройте его в браузере. Остановить сервер — `Ctrl+C` в том же окне терминала.
 
 ## Сборка и предпросмотр
 
 ```powershell
+Set-Location 'C:\egor\openCode\petty_game'
 npm.cmd run build
 npm.cmd run preview
 ```
@@ -40,9 +58,10 @@ npm.cmd run preview
 | `npm.cmd run build` | Проверка типов и продакшен-сборка в `dist/`. |
 | `npm.cmd run test:e2e` | E2E-тесты Playwright в Edge (headless). Требует предварительной сборки `dist/`. |
 
-Полный порядок финальной проверки:
+Полный порядок финальной проверки (выполнять из `C:\egor\openCode\petty_game`):
 
 ```powershell
+Set-Location 'C:\egor\openCode\petty_game'
 npm.cmd run validate:content
 npm.cmd run typecheck
 npm.cmd test
@@ -60,6 +79,7 @@ npm.cmd run test:e2e
 **Если Edge недоступен:** установите Chromium для Playwright и переключите канал в конфиге.
 
 ```powershell
+Set-Location 'C:\egor\openCode\petty_game'
 npx.cmd playwright install chromium
 ```
 
@@ -138,7 +158,7 @@ petty_game/
 
 - **Иллюстрации** (12 WebP-файлов, по 2 состояния на питомца) сгенерированы внешним бесплатным сервисом **Pollinations** (Classic API, модель flux, без регистрации и ключей), потому что встроенный инструмент генерации изображений в среде разработки был недоступен (все модели провайдера вернули ошибки). Это решение пользователя (R9). Полные промпты, сиды, параметры запросов, история отклонённых вариантов и меры по удалению логотипа сервиса описаны в [`art-source/prompts.md`](art-source/prompts.md); сырые файлы в `art-source/_raw/` не коммитятся.
 - **Ограничения бесплатной модели** (R9/R10, зафиксированы честно, иллюстрации по этим пунктам не перегенерировались): стиль внутри пары `idle`/`happy` местами различается, `dog-idle` и `dog-happy` выглядят как разные собаки одной масти, фон у части кадров не чисто кремовый, а `guinea-pig-happy` и `rat-happy` отличаются окрасом от своих `idle`-версий. Подробности — в `art-source/prompts.md`. Во время игры все изображения локальные, из `public/images/pets/`.
-- **Пересборка WebP:** `python scripts/optimize-art.py` (нужны Python 3 и Pillow). Скрипт берёт `art-source/_raw/pets/<petId>-<state>.{png,jpg,jpeg,webp}`, кадрирует по центру до 1024×1024 и сохраняет в `public/images/pets/<petId>/<state>.webp` с качеством 85.
+- **Пересборка WebP:** из каталога `C:\egor\openCode\petty_game` выполните `python scripts/optimize-art.py` (нужны Python 3 и Pillow). Скрипт берёт `art-source/_raw/pets/<petId>-<state>.{png,jpg,jpeg,webp}`, кадрирует по центру до 1024×1024 и сохраняет в `public/images/pets/<petId>/<state>.webp` с качеством 85.
 - **Шрифт:** [Nunito](https://fonts.google.com/specimen/Nunito) через пакет `@fontsource/nunito` (веса 500, 700, 800) — файлы шрифта лежат локально в сборке и распространяются по лицензии SIL Open Font License (OFL). Внешние шрифты и CDN не используются; запасной шрифт — системный `Segoe UI`, `sans-serif`.
 
 ## Приватность и сохранение прогресса
